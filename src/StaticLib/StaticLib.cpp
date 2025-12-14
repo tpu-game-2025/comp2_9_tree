@@ -48,7 +48,7 @@ static node* generate(int key, const char* value)
 
 	p->key = key;
 	int n = (int)strlen(value);
-	memcpy(p->value, value, strlen(value)+1);
+	memcpy(p->value, value, strlen(value) + 1);
 
 	p->left = p->right = NULL;
 
@@ -69,6 +69,35 @@ bool add(tree* t, int key, const char* value)
 	}
 
 	// Todo: t->rootの下にkeyの値の大小でleftかrightを切り替えながらpを追加する処理を実装する
+	node* corrent = t->root;
+
+	while (true) {
+		if (key < corrent->key) {//大きいから左に進む
+			if (corrent->left == NULL) {//進んだ先が空だったら
+				corrent->left = p;
+				return true;
+			}
+			else {
+				corrent = corrent->left;
+			}
+		}
+		else if (key > corrent->key) {//小さい
+			if (corrent->right == NULL) {
+				corrent->right = p;
+				return true;
+			}
+			else {
+				corrent = corrent->right;
+			}
+		}
+		else {//keyが同じだったら
+			memcpy(corrent->value, value, strlen(value) + 1);//上書き
+			                             //↑授業で見たやつ！
+			free(p);//新しいノードを解放
+			return true;
+		}
+	}
+	
 
 	return true;
 }
@@ -77,11 +106,39 @@ bool add(tree* t, int key, const char* value)
 const char* find(const tree* t, int key)
 {
 	// ToDo: 実装する
-	return NULL;
+	if (t == NULL)return NULL;
+	
+	node* corrent = t->root;
+
+	while (corrent != NULL) {
+		if (key == corrent->key) {
+			return corrent->value;
+		}
+		else if (key < corrent->key) {
+			corrent = corrent->left;
+		}
+		else {
+			corrent = corrent->right;
+		}
+	}
+	return NULL;//見つからなかったよ
+}
+//外に持ってきてやるとスマートになるらしい
+static void traverse(const node*n, void (*func)(const node* p))
+{
+	if (n == NULL)return;
+
+	
+	traverse(n->left, func);//左へ
+	func(n);//自分処理
+	traverse(n->right, func);//右へ
 }
 
-// keyの小さな順にコールバック関数funcを呼び出す
+// keyの小さな順にコールバック関数funcを呼び出す(funkはノードを受け取ってなんかする関数)
 void search(const tree* t, void (*func)(const node* p))
 {
 	// ToDo: 実装する
+	if (t == NULL)return;
+	traverse(t->root, func);
+	
 }
