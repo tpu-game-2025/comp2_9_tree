@@ -69,14 +69,51 @@ bool add(tree* t, int key, const char* value)
 	}
 
 	// Todo: t->rootの下にkeyの値の大小でleftかrightを切り替えながらpを追加する処理を実装する
+	node* cur = t->root;
 
-	return true;
+	while (1) {
+		node** next;
+
+		if (key < cur->key) {
+			next = &cur->left;
+		}
+		else if (key > cur->key) {
+			next = &cur->right;
+		}
+		else {
+			memcpy(cur->value, value, strlen(value) + 1);
+			free(p);
+			return true;
+		}
+
+		if (*next == NULL) {
+			*next = p;
+			return true;
+		}
+
+		cur = *next;
+	}
 }
 
 // keyの値を見てノードを検索して、値を取得する
 const char* find(const tree* t, int key)
 {
 	// ToDo: 実装する
+	if (t == NULL) return NULL;
+
+	node* cur = t->root;
+
+	while (cur != NULL) {
+		if (key == cur->key) {
+			return cur->value;
+		}
+		else if (key < cur->key) {
+			cur = cur->left;
+		}
+		else {
+			cur = cur->right;
+		}
+	}
 	return NULL;
 }
 
@@ -84,4 +121,21 @@ const char* find(const tree* t, int key)
 void search(const tree* t, void (*func)(const node* p))
 {
 	// ToDo: 実装する
+	if (t == NULL || func == NULL) return;
+
+	const node* stack[128];
+	int top = 0;
+	const node* cur = t->root;
+
+	while (cur != NULL || top > 0) {
+	
+		while (cur != NULL) {
+			stack[top++] = cur;
+			cur = cur->left;
+		}
+
+		cur = stack[--top];
+		func(cur);
+		cur = cur->right;
+	}
 }
