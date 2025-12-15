@@ -85,3 +85,75 @@ void search(const tree* t, void (*func)(const node* p))
 {
 	// ToDo: 実装する
 }
+bool add(tree* t, int key, const char* value)
+{
+	if (t == NULL) return false;
+
+	node* p = generate(key, value);
+	if (p == NULL) return false;
+
+	if (t->root == NULL) {
+		t->root = p;
+		return true;
+	}
+
+	node* cur = t->root;
+
+	while (1) {
+		if (key < cur->key) {
+			if (cur->left == NULL) {
+				cur->left = p;
+				return true;
+			}
+			cur = cur->left;
+		}
+		else if (key > cur->key) {
+			if (cur->right == NULL) {
+				cur->right = p;
+				return true;
+			}
+			cur = cur->right;
+		}
+		else {
+			// 同じ key の場合は value を上書き
+			memcpy(cur->value, value, strlen(value) + 1);
+			free(p);
+			return true;
+		}
+	}
+}
+const char* find(const tree* t, int key)
+{
+	if (t == NULL) return NULL;
+
+	node* cur = t->root;
+
+	while (cur != NULL) {
+		if (key < cur->key) {
+			cur = cur->left;
+		}
+		else if (key > cur->key) {
+			cur = cur->right;
+		}
+		else {
+			return cur->value;
+		}
+	}
+
+	return NULL;
+}
+static void search_recursive(const node* n, void (*func)(const node*))
+{
+	if (n == NULL) return;
+
+	search_recursive(n->left, func);
+	func(n);
+	search_recursive(n->right, func);
+}
+
+void search(const tree* t, void (*func)(const node* p))
+{
+	if (t == NULL || func == NULL) return;
+
+	search_recursive(t->root, func);
+}
